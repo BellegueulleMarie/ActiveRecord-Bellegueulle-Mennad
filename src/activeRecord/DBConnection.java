@@ -2,45 +2,47 @@ package activeRecord;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.Properties;
 
 public class DBConnection {
 
-    // variables de connection
-    private  String userName = "root";
-    private  String password = "";
-    private  String serverName = "127.0.0.1";
-    private  String portNumber = "3306";
-    private static String dbName = "testpersonne";
-    private static Connection instance;
+    private static DBConnection instance;
+    private Connection connect;
 
+    private String userName = "root";
+    private String password = "";
+    private String serverName = "127.0.0.1";
+    private String portNumber = "3306";
+    private String dbName = "testpersonne";
 
-    private DBConnection() throws SQLException{
+    private DBConnection() throws SQLException {
+        this.connecter();
+    }
+
+    private void connecter() throws SQLException {
         Properties connectionProps = new Properties();
-        connectionProps.put("user", userName);
-        connectionProps.put("password", password);
-        String urlDB = "jdbc:mysql://" + serverName + ":";
-        urlDB += portNumber + "/" + dbName;
-        instance = DriverManager.getConnection(urlDB, connectionProps);
+        connectionProps.put("user", this.userName);
+        connectionProps.put("password", this.password);
+        String urlDB = "jdbc:mysql://" + this.serverName + ":" + this.portNumber + "/" + this.dbName;
+        this.connect = DriverManager.getConnection(urlDB, connectionProps);
     }
 
     public static synchronized Connection getConnection() throws SQLException {
         if (instance == null) {
-            new DBConnection();
+            instance = new DBConnection();
         }
-        return instance;
+        if (instance.connect == null) {
+            instance.connecter();
+        }
+        return instance.connect;
     }
 
     public static synchronized void setNomDB(String nomDB) throws SQLException {
-        if (nomDB != null && !nomDB.equals(dbName)) {
-            dbName = nomDB;
-            instance = null;
+        if (instance == null) {
+            instance = new DBConnection();
         }
+        instance.dbName = nomDB;
+        instance.connect = null;
     }
-
-
 }
