@@ -2,5 +2,5 @@
 
 ## Membres du groupe
 - Marie Bellegueulle
-- Mennad
+- Noor Mennad
 
